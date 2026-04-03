@@ -24,12 +24,12 @@ double citireDateDinFisier_creareListaPortofoliiCuValoareSiRandament_returnareRa
 
 double returnare_volatilitate(int N, double randament_mediu, node_t *head)
 {
-    double sigma = 0, Rt;
+    double sigma = 0;
     /*sarim peste primul portofoliu*/
     head = head->next;
     while (head != NULL)
     {
-        Rt = head->randament;
+        double Rt = head->randament;
         sigma = sigma + (Rt - randament_mediu) * (Rt - randament_mediu);
         head = head->next;
     }
