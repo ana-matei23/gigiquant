@@ -25,13 +25,15 @@ double citireDateDinFisier_creareListaPortofoliiCuValoareSiRandament_returnareRa
 double returnare_volatilitate(int N, double randament_mediu, node_t *head)
 {
     double sigma = 0, Rt;
+    /*sarim peste primul portofoliu*/
+    head = head->next;
     while (head != NULL)
     {
         Rt = head->randament;
         sigma = sigma + (Rt - randament_mediu) * (Rt - randament_mediu);
         head = head->next;
     }
-    sigma = sqrt(sigma / (N-1));
+    sigma = sqrt(sigma / (N - 1));
     return sigma;
 }
 
@@ -69,11 +71,11 @@ int main(int argc, const char *argv[])
     if (fout == NULL)
         exit(1);
     randament_mediu = citireDateDinFisier_creareListaPortofoliiCuValoareSiRandament_returnareRandamentMediu(fin, &N, &head, &tail);
-    fprintf(fout, "%.3lf\n",  trunchiere_3zecimale(randament_mediu));
+    fprintf(fout, "%.3lf\n", trunchiere_3zecimale(randament_mediu));
     volatilitate = returnare_volatilitate(N, randament_mediu, head);
-    fprintf(fout, "%.3lf\n",  trunchiere_3zecimale(volatilitate));
+    fprintf(fout, "%.3lf\n", trunchiere_3zecimale(volatilitate));
     sharpe_ratio = returnare_Sharpe_ratio(randament_mediu, volatilitate);
-    fprintf(fout, "%.3lf\n",  trunchiere_3zecimale(sharpe_ratio));
+    fprintf(fout, "%.3lf\n", trunchiere_3zecimale(sharpe_ratio));
     free_list(&head, &tail);
     fclose(fin);
     fclose(fout);
