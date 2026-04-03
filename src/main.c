@@ -18,8 +18,21 @@ double citireDateDinFisier_creareListaPortofoliiCuValoareSiRandament_returnareRa
         randament_mediu = randament_mediu + randament;
         val_ant = val_crt;
     }
-    randament_mediu = randament_mediu / (*N -1);
+    randament_mediu = randament_mediu / (*N - 1);
     return randament_mediu;
+}
+
+double returnare_volatilitate(int N, double randament_mediu, node_t *head)
+{
+    double sigma = 0, Rt;
+    while (head != NULL)
+    {
+        Rt = head->randament;
+        sigma = sigma + (Rt - randament_mediu) * (Rt - randament_mediu);
+        head = head->next;
+    }
+    sigma = sqrt(sigma / (N-1));
+    return sigma;
 }
 
 double trunchiere_3zecimale(double nr)
@@ -34,7 +47,7 @@ double trunchiere_3zecimale(double nr)
     nr = floor(nr);
     nr = (nr) / 1000;
     if (negativ == 1)
-        nr = (-1) * nr;
+        nr = (-1) * (nr);
     return nr;
 }
 
@@ -43,7 +56,7 @@ int main(int argc, const char *argv[])
     FILE *fin, *fout;
     node_t *head = NULL, *tail = NULL;
     int N;
-    double randament_mediu;
+    double randament_mediu, volatilitate;
     fin = fopen(argv[1], "rt");
     if (fin == NULL)
         exit(1);
@@ -51,7 +64,9 @@ int main(int argc, const char *argv[])
     if (fout == NULL)
         exit(1);
     randament_mediu = citireDateDinFisier_creareListaPortofoliiCuValoareSiRandament_returnareRandamentMediu(fin, &N, &head, &tail);
-    fprintf(fout, "%.3lf\n", trunchiere_3zecimale(randament_mediu));
+    fprintf(fout, "%.3lf\n",  trunchiere_3zecimale(randament_mediu));
+    volatilitate = returnare_volatilitate(N, randament_mediu, head);
+    fprintf(fout, "%.3lf\n",  trunchiere_3zecimale(volatilitate));
     free_list(&head, &tail);
     fclose(fin);
     fclose(fout);
