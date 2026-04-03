@@ -22,19 +22,20 @@ double citireDateDinFisier_creareListaPortofoliiCuValoareSiRandament_returnareRa
     return randament_mediu;
 }
 
-void trunchiere_3zecimale(double *nr)
+double trunchiere_3zecimale(double nr)
 {
     int negativ = 0;
-    if (*nr < 0)
+    if (nr < 0)
     {
         negativ = 1;
-        *nr = (-1) * (*nr);
+        nr = (-1) * (nr);
     }
-    *nr = (*nr) * 1000;
-    *nr = floor(*nr); 
-    *nr = (*nr) / 1000;
+    nr = (nr) * 1000;
+    nr = floor(nr);
+    nr = (nr) / 1000;
     if (negativ == 1)
-        *nr = (-1) * (*nr);
+        nr = (-1) * nr;
+    return nr;
 }
 
 int main(int argc, const char *argv[])
@@ -50,8 +51,7 @@ int main(int argc, const char *argv[])
     if (fout == NULL)
         exit(1);
     randament_mediu = citireDateDinFisier_creareListaPortofoliiCuValoareSiRandament_returnareRandamentMediu(fin, &N, &head, &tail);
-    trunchiere_3zecimale(&randament_mediu);
-    fprintf(fout, "%.3lf", randament_mediu);
+    fprintf(fout, "%.3lf\n", trunchiere_3zecimale(randament_mediu));
     free_list(&head, &tail);
     fclose(fin);
     fclose(fout);
