@@ -1,0 +1,59 @@
+#include "liste_simplu_inlantuite.h"
+#include <math.h> /*pentru floor; la compilare se va folosi parametrul -lm*/
+
+double citireDateDinFisier_creareListaPortofoliiCuValoareSiRandament_returnareRandamentMediu(FILE *fin, int *N, node_t **head, node_t **tail)
+{
+    int i;
+    double val_crt, val_ant, randament_mediu = 0;
+    fscanf(fin, "%d", N);
+    /*cititm prima valoare separat pentru a initializa val_ant*/
+    fscanf(fin, "%lf", &val_ant);
+    /*adaugam primul portofoliu separat; el nu are o valoare valida la randament*/
+    adaugare_la_final_de_lista(head, tail, val_ant, 0);
+    for (i = 1; i < *N; i++)
+    {
+        fscanf(fin, "%lf", &val_crt);
+        double randament = (val_crt - val_ant) / val_ant;
+        adaugare_la_final_de_lista(head, tail, val_crt, randament);
+        randament_mediu = randament_mediu + randament;
+        val_ant = val_crt;
+    }
+    randament_mediu = randament_mediu / *N;
+    return randament_mediu;
+}
+
+void trunchiere_3zecimale(double *nr)
+{
+    int negativ = 0;
+    if (*nr < 0)
+    {
+        negativ = 1;
+        *nr = (-1) * (*nr);
+    }
+    *nr = (*nr) * 1000;
+    *nr = floor(*nr); 
+    *nr = (*nr) / 1000;
+    if (negativ == 1)
+        *nr = (-1) * (*nr);
+}
+
+int main(int argc, const char *argv[])
+{
+    FILE *fin, *fout;
+    node_t *head = NULL, *tail = NULL;
+    int N;
+    double randament_mediu;
+    fin = fopen(argv[1], "rt");
+    if (fin == NULL)
+        exit(1);
+    fout = fopen(argv[2], "wt");
+    if (fout == NULL)
+        exit(1);
+    randament_mediu = citireDateDinFisier_creareListaPortofoliiCuValoareSiRandament_returnareRandamentMediu(fin, &N, &head, &tail);
+    trunchiere_3zecimale(&randament_mediu);
+    fprintf(fout, "%.3lf", randament_mediu);
+    free_list(&head, &tail);
+    fclose(fin);
+    fclose(fout);
+    return 0;
+}
