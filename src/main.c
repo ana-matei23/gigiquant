@@ -18,7 +18,7 @@ double citireDateDinFisier_creareListaPortofoliiCuValoareSiRandament_returnareRa
         randament_mediu = randament_mediu + randament;
         val_ant = val_crt;
     }
-    randament_mediu = randament_mediu / *N;
+    randament_mediu = randament_mediu / (*N -1);
     return randament_mediu;
 }
 
