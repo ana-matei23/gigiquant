@@ -35,6 +35,11 @@ double returnare_volatilitate(int N, double randament_mediu, node_t *head)
     return sigma;
 }
 
+double returnare_Sharpe_ratio(double randament_mediu, double volatilitate)
+{
+    return randament_mediu / volatilitate;
+}
+
 double trunchiere_3zecimale(double nr)
 {
     int negativ = 0;
@@ -56,7 +61,7 @@ int main(int argc, const char *argv[])
     FILE *fin, *fout;
     node_t *head = NULL, *tail = NULL;
     int N;
-    double randament_mediu, volatilitate;
+    double randament_mediu, volatilitate, sharpe_ratio;
     fin = fopen(argv[1], "rt");
     if (fin == NULL)
         exit(1);
@@ -67,6 +72,8 @@ int main(int argc, const char *argv[])
     fprintf(fout, "%.3lf\n",  trunchiere_3zecimale(randament_mediu));
     volatilitate = returnare_volatilitate(N, randament_mediu, head);
     fprintf(fout, "%.3lf\n",  trunchiere_3zecimale(volatilitate));
+    sharpe_ratio = returnare_Sharpe_ratio(randament_mediu, volatilitate);
+    fprintf(fout, "%.3lf\n",  trunchiere_3zecimale(sharpe_ratio));
     free_list(&head, &tail);
     fclose(fin);
     fclose(fout);
