@@ -28,10 +28,21 @@ void adaugare_la_final_de_lista(node_t **head, node_t **tail, double valoare, do
 
 void afisare_lista_pe_ecran(node_t *head)
 {
-    while(head != NULL)
+    while (head != NULL)
     {
         printf("%lf %lf \n", head->valoare, head->randament);
         head = head->next;
     }
 }
 
+void free_list(node_t **head, node_t **tail)
+{
+    node_t *next_node;
+    while(*head != NULL)
+    {
+        next_node = (*head)->next;
+        free(*head);
+        *head = next_node;
+    }
+    *tail = NULL;
+}
