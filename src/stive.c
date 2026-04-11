@@ -33,7 +33,7 @@ void push(stack_node_t **stack_top, double val)
     }
 }
 
-int top(stack_node_t *stack_top)
+double top(stack_node_t *stack_top)
 {
     if(isEmpty_stack(stack_top) == 0)
         return stack_top->val;
