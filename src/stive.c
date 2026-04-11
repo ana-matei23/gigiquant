@@ -50,3 +50,14 @@ void pop(stack_node_t **stack_top)
     *stack_top = (*stack_top)->next;
     free(temp);
 }
+
+void free_stack(stack_node_t **stack_top)
+{
+    while(*stack_top != NULL)
+    {
+        stack_node_t *temp = *stack_top;
+        *stack_top = (*stack_top)->next;
+        free(temp);
+    }
+    *stack_top = NULL;
+}
