@@ -12,3 +12,4 @@ int isEmpty_stack(stack_node_t *stack_top);
 void push(stack_node_t **stack_top, double val);
 double top(stack_node_t *stack_top);
 void pop(stack_node_t **stack_top);
+void free_stack(stack_node_t **stack_top);
