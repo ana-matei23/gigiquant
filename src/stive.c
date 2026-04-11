@@ -13,7 +13,7 @@ void stack_node_alloc(stack_node_t **new_stack_node)
 
 int isEmpty_stack(stack_node_t *stack_top)
 {
-    if(stack_top == NULL)
+    if (stack_top == NULL)
         return 1;
     else
         return 0;
@@ -35,16 +35,16 @@ void push(stack_node_t **stack_top, double val)
 
 double top(stack_node_t *stack_top)
 {
-    if(isEmpty_stack(stack_top) == 0)
+    if (isEmpty_stack(stack_top) == 0)
         return stack_top->val;
     else
-        return INT_MIN;
+        return -1.0;
 }
 
 void pop(stack_node_t **stack_top)
 {
     stack_node_t *temp;
-    if(isEmpty_stack(*stack_top) == 1)
+    if (isEmpty_stack(*stack_top) == 1)
         return;
     temp = *stack_top;
     *stack_top = (*stack_top)->next;
@@ -53,7 +53,7 @@ void pop(stack_node_t **stack_top)
 
 void free_stack(stack_node_t **stack_top)
 {
-    while(*stack_top != NULL)
+    while (*stack_top != NULL)
     {
         stack_node_t *temp = *stack_top;
         *stack_top = (*stack_top)->next;
