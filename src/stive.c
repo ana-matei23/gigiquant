@@ -19,7 +19,7 @@ int isEmpty_stack(stack_node_t *stack_top)
         return 0;
 }
 
-void push(stack_node_t **stack_top, int val)
+void push(stack_node_t **stack_top, double val)
 {
     stack_node_t *new_stack_node;
     stack_node_alloc(&new_stack_node);

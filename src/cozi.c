@@ -11,13 +11,13 @@ void queue_node_alloc(queue_node_t **new_queue_node)
     (*new_queue_node)->next = NULL;
 }
 
-void enQueue(queue_node_t **head, queue_node_t **tail, int day, int abs_diff_markets, char market_name[])
+void enQueue(queue_node_t **head, queue_node_t **tail, int zi, double dif_abs_piete, char nume_piata[])
 {
     queue_node_t *new_queue_node;
     queue_node_alloc(&new_queue_node);
-    new_queue_node->day = day;
-    new_queue_node->abs_diff_markets = abs_diff_markets;
-    strcpy(new_queue_node->market_name, market_name);
+    new_queue_node->zi = zi;
+    new_queue_node->dif_abs_piete = dif_abs_piete;
+    strcpy(new_queue_node->nume_piata, nume_piata);
     if(*head == NULL)
         *head = *tail = new_queue_node;
     else
