@@ -31,13 +31,10 @@ void citireDateDinFisier_creareStivePreturiPiete(FILE *fin, stack_node_t **s1, s
 
 void creareCoada_oportunitatiArbitraj(queue_t **q, stack_node_t **s1, stack_node_t **s2, stack_node_t **s3, char nume_piata1[], char nume_piata2[], char nume_piata3[])
 {
-    double p1, p2, p3;
     int zi = 0;
     while (isEmpty_stack(*s1) == 0 && isEmpty_stack(*s2) == 0 && isEmpty_stack(*s3) == 0)
     {
-        p1 = top(*s1);
-        p2 = top(*s2);
-        p3 = top(*s3);
+        double p1 = top(*s1), p2 = top(*s2), p3 = top(*s3);
         zi++;
         if (p1 == p2 && p2 != p3)
         {

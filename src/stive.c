@@ -11,7 +11,7 @@ void stack_node_alloc(stack_node_t **new_stack_node)
     (*new_stack_node)->next = NULL;
 }
 
-int isEmpty_stack(stack_node_t *stack_top)
+int isEmpty_stack(const stack_node_t *stack_top)
 {
     if (stack_top == NULL)
         return 1;

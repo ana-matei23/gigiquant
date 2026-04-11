@@ -22,7 +22,7 @@ void queue_alloc(queue_t **q)
     (*q)->head = (*q)->tail = NULL;
 }
 
-void enQueue(queue_t **q, int zi, double dif_abs_piete, char nume_piata[])
+void enQueue(queue_t **q, int zi, double dif_abs_piete, const char nume_piata[])
 {
     queue_node_t *new_queue_node;
     queue_node_alloc(&new_queue_node);
