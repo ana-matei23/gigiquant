@@ -1,0 +1,92 @@
+#include "arbori.h"
+
+void stock_tree_node_alloc(stock_tree_node_t **new_node)
+{
+    *new_node = (stock_tree_node_t *)malloc(sizeof(stock_tree_node_t));
+    if (*new_node == NULL)
+    {
+        printf("Alocare dinamica esuata!");
+        exit(1);
+    }
+    (*new_node)->left = NULL;
+    (*new_node)->right = NULL;
+    (*new_node)->stocks = NULL;
+    (*new_node)->depth = 0;
+}
+
+void stock_list_node_alloc(stock_list_t **new_node)
+{
+    *new_node = (stock_list_t *)malloc(sizeof(stock_list_t));
+    if (*new_node == NULL)
+    {
+        printf("Alocare dinamica esuata!");
+        exit(1);
+    }
+    (*new_node)->next = NULL;
+    strcpy((*new_node)->symbol, "");
+}
+
+void add_stockSymbol_to_treeNode_stockList(stock_tree_node_t *tree_node, char sym[])
+{
+    stock_list_t *new_list_node, *p;
+    stock_list_node_alloc(&new_list_node);
+    strcpy(new_list_node->symbol, sym);
+    /*adaugarea noului simbol la finalul listei retinute de nod*/
+    if (tree_node->stocks == NULL)
+        tree_node->stocks = new_list_node;
+    else
+    {
+        p = tree_node->stocks;
+        while (p->next != NULL)
+            p = p->next;
+        p->next = new_list_node;
+    }
+}
+
+void insert_into_stock_tree(stock_tree_node_t *parent, float prev_value, float crt_value, char sym[], int stock_id, stock_tree_node_t *parent_node[])
+{
+    if (parent == NULL)
+        return;
+    if (crt_value < prev_value)
+    {
+        if (parent->left == NULL)
+            stock_tree_node_alloc(&(parent->left));
+        add_stockSymbol_to_treeNode_stockList(parent->left, sym);
+        parent->left->depth = parent->depth + 1;
+        parent_node[stock_id] = parent->left;
+    }
+    else
+    {
+        if (parent->right == NULL)
+            stock_tree_node_alloc(&(parent->right));
+        add_stockSymbol_to_treeNode_stockList(parent->right, sym);
+        parent->right->depth = parent->depth + 1;
+        parent_node[stock_id] = parent->right;
+    }
+}
+
+int search_sym_in_stockList(stock_list_t *head_list, char sym[])
+{
+    while (head_list != NULL)
+    {
+        if (strcmp(head_list->symbol, sym) == 0)
+            return 1;
+        head_list = head_list->next;
+    }
+    return 0;
+}
+
+void print_stock_tree(stock_tree_node_t *root)
+{
+    if (root == NULL)
+        return;
+    stock_list_t *p = root->stocks;
+    while (p != NULL)
+    {
+        printf("%s; ", p->symbol);
+        p = p->next;
+    }
+    printf("\n");
+    print_stock_tree(root->left);
+    print_stock_tree(root->right);
+}
