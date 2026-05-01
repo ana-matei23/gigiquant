@@ -23,7 +23,8 @@ void citire_simboluri_piete_si_construire_radacina_arbore(FILE *fin, stock_tree_
 
 void citire_valori_si_construire_arbore(FILE *fin, stock_tree_node_t *root, char stocks_sym[][MAX_SYM])
 {
-    char *line, *crt_val_char;
+    char *line;
+    const char *crt_val_char;
     float prev_day_val[MAX_NR_STOCKS], crt_val_float;
     stock_tree_node_t *parent_node[MAX_NR_STOCKS];
 
