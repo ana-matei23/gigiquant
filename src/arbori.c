@@ -90,3 +90,28 @@ void print_stock_tree(stock_tree_node_t *root)
     print_stock_tree(root->left);
     print_stock_tree(root->right);
 }
+
+void free_tree_node(stock_tree_node_t **root)
+{
+    stock_list_t *next, *crt;
+    if (root == NULL || *root == NULL)
+        return;
+    crt = (*root)->stocks;
+    while(crt!=NULL)
+    {
+        next = crt->next;
+        free(crt);
+        crt = next;
+    }
+    free(*root);
+    *root = NULL;
+}
+
+void free_tree(stock_tree_node_t **root)
+{
+    if (root == NULL || *root == NULL)
+        return;
+    free_tree(&((*root)->left));
+    free_tree(&((*root)->right));
+    free_tree_node(root);
+}
