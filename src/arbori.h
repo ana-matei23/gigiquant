@@ -20,9 +20,8 @@ typedef struct stock_tree_node
 
 void stock_tree_node_alloc(stock_tree_node_t **new_node);
 void stock_list_node_alloc(stock_list_t **new_node);
-void add_stockSymbol_to_treeNode_stockList(stock_tree_node_t *tree_node, char sym[]);
+void add_stockSymbol_to_treeNode_stockList(stock_tree_node_t *tree_node, const char sym[]);
 void insert_into_stock_tree(stock_tree_node_t *parent, float prev_value, float crt_value, char sym[], int stock_id, stock_tree_node_t *parent_node[]);
-int search_sym_in_stockList(stock_list_t *head_list, char sym[]);
 void print_stock_tree(stock_tree_node_t *root);
 void free_tree_node(stock_tree_node_t **root);
 void free_tree(stock_tree_node_t **root);

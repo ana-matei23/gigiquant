@@ -26,7 +26,7 @@ void stock_list_node_alloc(stock_list_t **new_node)
     strcpy((*new_node)->symbol, "");
 }
 
-void add_stockSymbol_to_treeNode_stockList(stock_tree_node_t *tree_node, char sym[])
+void add_stockSymbol_to_treeNode_stockList(stock_tree_node_t *tree_node, const char sym[])
 {
     stock_list_t *new_list_node, *p;
     stock_list_node_alloc(&new_list_node);
@@ -65,17 +65,6 @@ void insert_into_stock_tree(stock_tree_node_t *parent, float prev_value, float c
     }
 }
 
-int search_sym_in_stockList(stock_list_t *head_list, char sym[])
-{
-    while (head_list != NULL)
-    {
-        if (strcmp(head_list->symbol, sym) == 0)
-            return 1;
-        head_list = head_list->next;
-    }
-    return 0;
-}
-
 void print_stock_tree(stock_tree_node_t *root)
 {
     if (root == NULL)
@@ -97,7 +86,7 @@ void free_tree_node(stock_tree_node_t **root)
     if (root == NULL || *root == NULL)
         return;
     crt = (*root)->stocks;
-    while(crt!=NULL)
+    while (crt != NULL)
     {
         next = crt->next;
         free(crt);
