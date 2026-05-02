@@ -26,7 +26,7 @@ void insert_into_stock_tree(stock_tree_node_t *parent, float prev_value, float c
 void print_stock_tree(stock_tree_node_t *root);
 void free_tree_node(stock_tree_node_t **root);
 void free_tree(stock_tree_node_t **root);
-int return_stock_id(char sym[], char stocks_sym[][MAX_SYM]);
+int return_stock_id(const char sym[], const char stocks_sym[][MAX_SYM]);
 int max(int nr1, int nr2);
 int tree_height(stock_tree_node_t *root);
 void treeTraveral_and_findPathNumber(stock_tree_node_t *root, int path[], char stocks_sym[][MAX_SYM], int pow2);

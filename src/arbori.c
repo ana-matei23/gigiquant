@@ -105,7 +105,7 @@ void free_tree(stock_tree_node_t **root)
     free_tree_node(root);
 }
 
-int return_stock_id(char sym[], char stocks_sym[][MAX_SYM])
+int return_stock_id(const char sym[], const char stocks_sym[][MAX_SYM])
 {
     for (int i = 0; i < MAX_NR_STOCKS; i++)
         if (strcmp(sym, stocks_sym[i]) == 0)
