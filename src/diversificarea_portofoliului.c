@@ -8,7 +8,12 @@ void citire_simboluri_piete_si_construire_radacina_arbore(FILE *fin, stock_tree_
 
     line = (char *)malloc((MAX_CHAR_PER_LINE + 1) * sizeof(char));
     fgets(line, MAX_CHAR_PER_LINE + 1, fin);
-    line[strlen(line) - 1] = '\0';
+    /*varianta cu line[strlen(line)-1] = '\0' nu lua in considerare
+    ca windows-ul salveaza \n ca \r\n, si ramanea un '\r' "gunoi";
+    strcspn returneaza nr de caractere pe care a reusit sa le 
+    citeasca pana a dat de oricare dintre caracterele specificate
+    in lista ei*/
+    line[strcspn(line, "\r\n")] = '\0';
 
     crt_sym = strtok(line, ",");
     for (int i = 0; i < MAX_NR_STOCKS; i++)
@@ -32,7 +37,7 @@ void citire_valori_si_construire_arbore(FILE *fin, stock_tree_node_t *root, char
     (valorile din prima zi, ziua 0, considerata "neutra")*/
     line = (char *)malloc((MAX_CHAR_PER_LINE + 1) * sizeof(char));
     fgets(line, MAX_CHAR_PER_LINE + 1, fin);
-    line[strlen(line) - 1] = '\0';
+    line[strcspn(line, "\r\n")] = '\0';
     crt_val_char = strtok(line, ",");
     for (int i = 0; i < MAX_NR_STOCKS; i++)
     {
@@ -42,16 +47,16 @@ void citire_valori_si_construire_arbore(FILE *fin, stock_tree_node_t *root, char
 
     /*citirea valorilor din urmatoarele zile, compararea lor
     cu valorile din zilele anterioare si introducerea in arbore*/
-    /*am folosit 3 vectori aditionali; prev_day_val retine valorile din ziua 
+    /*am folosit 3 vectori aditionali; prev_day_val retine valorile din ziua
     precedenta, stocks_sym retine codurile de 4 litere ale actiunilor
     (ne scuteste de parcurgerea constanta a listei de actiuni din radacina),
     iar parent_node[i] reprezinta nodul din nivelul (ziua) precedent(a)
     unde a fost memorata actiunea i*/
-    for(int i=0; i<MAX_NR_STOCKS; i++)
+    for (int i = 0; i < MAX_NR_STOCKS; i++)
         parent_node[i] = root;
     while (fgets(line, MAX_CHAR_PER_LINE + 1, fin))
     {
-        line[strlen(line) - 1] = '\0';
+        line[strcspn(line, "\r\n")] = '\0';
         crt_val_char = strtok(line, ",");
         for (int i = 0; i < MAX_NR_STOCKS; i++)
         {
@@ -69,28 +74,37 @@ void aflare_cai_si_determinare_cai_complementare(FILE *fout, stock_tree_node_t *
 {
     /*aflarea cailor prin care se ajunge din fiecare frunza din radacina:
     parcurg arborele, memorez 0 daca se merge in stanga si 1 daca se merge
-    in dreapta, dar transform numarul binar rezultat astfel intr-un 
+    in dreapta, dar transform numarul binar rezultat astfel intr-un
     numar in baza 10 si il memorez in vectorul path*/
     /*avand in vedere ca traversarea este recursiva, iar convertirea din
-    baza 2 in baza 10 se face de la dreapta la stanga (cea mai din dreapta 
+    baza 2 in baza 10 se face de la dreapta la stanga (cea mai din dreapta
     cifra inmultita cu 2^0, apoi penultima cu 2^1 etc., apelam din main cu
-    cea mai mare putere a lui 2, care va fi impartita la 2 in functia de 
+    cea mai mare putere a lui 2, care va fi impartita la 2 in functia de
     traversare pe masura ce se avanseaza in arbore)*/
     /*acea "cea mai mare putere a lui 2" este de fapt 2^(tree_height-1)
     (pentru ca urmarim toate actiunile pe acelasi nr de zile si prima
-    putere folosita e 2^0), pe care o obtinem prin shift-area la stanga cu 
+    putere folosita e 2^0), pe care o obtinem prin shift-area la stanga cu
     tree_height - 1 pozitii a bitilor 00...01 (2^0 = 1)*/
     int height = tree_height(root);
-    treeTraveral_and_findPathNumber(root, path, stocks_sym, 1 << (height-1));
+    treeTraveral_and_findPathNumber(root, path, stocks_sym, 1 << (height - 1));
     /*odata construite caile, tot ce ramane de facut e sa le comparam unele cu
-    altele; vom face asta folosind operatorul binar xor (exclusive or), care 
+    altele; vom face asta folosind operatorul binar xor (exclusive or), care
     afiseaza 0 daca bitii sunt identici si 1 daca sunt diferiti; astfel, daca
     valorile noastre sunt in oglinda (complementare), rezultatul aplicarii xor
     pentru ele va fi 111...1, 1 de tree_height ori, care inseamna de fapt
     (2 ^ tree_height) - 1*/
     int comp = (1 << height) - 1;
-    for(int i=0; i<MAX_NR_STOCKS-1; i++)
-        for(int j=i+1; j<MAX_NR_STOCKS; j++)
-            if((path[i] ^ path[j]) == comp)
-                fprintf(fout, "%s-%s\n", stocks_sym[i], stocks_sym[j]);
+    int first_line = 1; /*evitam sa punem \n dupa ultima linie*/
+    for (int i = 0; i < MAX_NR_STOCKS - 1; i++)
+        for (int j = i + 1; j < MAX_NR_STOCKS; j++)
+            if ((path[i] ^ path[j]) == comp)
+            {
+                if (first_line == 1)
+                {
+                    fprintf(fout, "%s-%s", stocks_sym[i], stocks_sym[j]);
+                    first_line = 0;
+                }
+                else
+                    fprintf(fout, "\n%s-%s", stocks_sym[i], stocks_sym[j]);
+            }
 }
