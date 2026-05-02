@@ -1,6 +1,6 @@
 #include "sharpe_ratio.h"
 #include "arbitraj.h"
-#include <string.h>
+#include "diversificarea_portofoliului.h"
 
 int main(int argc, const char *argv[])
 {
@@ -42,6 +42,16 @@ int main(int argc, const char *argv[])
         free_stack(&s_pret_piata1);
         free_stack(&s_pret_piata2);
         free_stack(&s_pret_piata3);
+    }
+    else if (inFile_nr >= 11 && inFile_nr <= 15)
+    {
+        stock_tree_node_t *root;
+        char stocks_sym[MAX_NR_STOCKS][MAX_SYM];
+        int path[MAX_NR_STOCKS] = {0};
+        citire_simboluri_piete_si_construire_radacina_arbore(fin, &root, stocks_sym);
+        citire_valori_si_construire_arbore(fin, root, stocks_sym);
+        aflare_cai_si_determinare_cai_complementare(fout, root, path, stocks_sym);
+        free_tree(&root);
     }
     fclose(fin);
     fclose(fout);
