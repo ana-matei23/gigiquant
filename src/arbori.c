@@ -104,3 +104,56 @@ void free_tree(stock_tree_node_t **root)
     free_tree(&((*root)->right));
     free_tree_node(root);
 }
+
+int return_stock_id(char sym[], char stocks_sym[][MAX_SYM])
+{
+    for (int i = 0; i < MAX_NR_STOCKS; i++)
+        if (strcmp(sym, stocks_sym[i]) == 0)
+            return i;
+    return -1;
+}
+
+int max(int nr1, int nr2)
+{
+    if (nr1 > nr2)
+        return nr1;
+    else
+        return nr2;
+}
+
+int tree_height(stock_tree_node_t *root)
+{
+    if (root == NULL)
+        return -1;
+    return max(tree_height(root->left) + 1, tree_height(root->right) + 1);
+}
+
+void treeTraveral_and_findPathNumber(stock_tree_node_t *root, int path[], char stocks_sym[][MAX_SYM], int pow2)
+{
+    if (root == NULL)
+        return;
+    if (root->left != NULL)
+    {
+        stock_list_t *p = root->left->stocks;
+        while (p != NULL)
+        {
+            int id = return_stock_id(p->symbol, stocks_sym);
+            if (id != -1)
+                path[id] = path[id] + 0 * pow2;
+            p = p->next;
+        }
+        treeTraveral_and_findPathNumber(root->left, path, stocks_sym, pow2 / 2);
+    }
+    if (root->right != NULL)
+    {
+        stock_list_t *p = root->right->stocks;
+        while (p != NULL)
+        {
+            int id = return_stock_id(p->symbol, stocks_sym);
+            if (id != -1)
+                path[id] = path[id] + 1 * pow2;
+            p = p->next;
+        }
+        treeTraveral_and_findPathNumber(root->right, path, stocks_sym, pow2 / 2);
+    }
+}
