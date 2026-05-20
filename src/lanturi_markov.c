@@ -47,3 +47,41 @@ void build_transition_matrix(FILE *fin, graph_t *g, int N, double val_min, doubl
         for (int j = 0; j < g->V; j++)
             (g->T)[i][j].denominator = out_degree[i];
 }
+
+/*
+Logica probabilitatii:
+- ca sa ajung in 3 am mers prin 1 SI 2 => inmultire: p(3) = p(1) * p(2)
+- pot ajunge in 3 din 1 SAU 2 => adunare: p(3) = p(1) + p(2)
+*/
+/*
+Folosim 2 vectori separati; 
+- P_ant[i] retine probabilitatea din ziua precedenta de a se ajunge la starea i; 
+- P_crt[i] retine probabilitatea de a se ajunge in starea i proaspat calculata din 
+noul pas al parcurgerii;
+- pentru fiecare nod, calculam probabilitatile tuturor vecinilor sai (analog BFS) 
+bazandu-ne pe probabilitatea lui din ziua precedenta si pe matricea de tranzitie
+*/
+void probability(int nr_days, graph_t *g, double P_start, double P_target, double val_min, double delta)
+{
+    fraction_t *P_ant, *P_crt;
+    initialize_fraction_array(P_ant, g->V);
+    int interv_start = interval_id(P_start, val_min, delta);
+    int interv_target = interval_id(P_target, val_min, delta);
+    P_ant[interv_start].numerator = 1;
+    for (int i = 0; i < nr_days; i++)
+    {
+        initialize_fraction_array(P_crt, g->V);
+        for (int j = 0; j < g->V; j++)
+            if (P_ant[j].numerator > 0) /*cautam noduri la care s-a putut ajunge in ziua anterioara*/
+            {
+                for (int k = 0; k < g->V; k++)
+                    if ((g->T)[j][k].numerator > 0) /*cautam vecinii*/
+                    {
+                        P_crt[k] = fraction_sum(P_crt[k], fraction_multiplication(P_ant[j], (g->T)[j][k]));
+                    }
+            }
+        print_fraction(P_crt[interv_target]);
+        for (int j = 0; j < g->V; j++)
+            P_ant[j] = P_crt[j];
+    }
+}
