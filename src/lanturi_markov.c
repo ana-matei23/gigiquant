@@ -32,7 +32,7 @@ muchiile efective) al fiecarui nod; acesta va fi folosit
 pentru numitorii fractiilor din matricea T
 */
 
-void verif_alloc(void *p)
+void verif_alloc(const void *p)
 {
     if (p == NULL)
     {
@@ -41,13 +41,12 @@ void verif_alloc(void *p)
     }
 }
 
-void build_transition_matrix(FILE *fin, graph_t *g, int N, double *P, double p_min, double p_max, double delta)
+void build_transition_matrix(FILE *fin, graph_t *g, int N, const double *P, double p_min, double p_max, double delta)
 {
     int *out_degree;
-    double p_day1, p_day2;
-    int interv1, interv2;
+    int interv1;
 
-    g->V = floor(p_max / delta) - floor(p_min / delta) + 1;
+    g->V = (int)floor(p_max / delta) - (int)floor(p_min / delta) + 1;
     g->E = 0;
 
     out_degree = (int *)calloc(g->V, sizeof(int));
@@ -63,16 +62,13 @@ void build_transition_matrix(FILE *fin, graph_t *g, int N, double *P, double p_m
         initialize_fraction_array((g->T)[i], g->V);
     }
 
-    p_day1 = P[0];
-    interv1 = interval_id(p_day1, p_min, delta);
+    interv1 = interval_id(P[0], p_min, delta);
     for (int i = 1; i < N; i++)
     {
         (g->E)++;
-        p_day2 = P[i];
-        interv2 = interval_id(p_day2, p_min, delta);
+        int interv2 = interval_id(P[i], p_min, delta);
         out_degree[interv1]++;
         (g->T)[interv1][interv2].numerator++;
-        p_day1 = p_day2;
         interv1 = interv2;
     }
     for (int i = 0; i < g->V; i++)
@@ -86,28 +82,36 @@ void build_transition_matrix(FILE *fin, graph_t *g, int N, double *P, double p_m
 
 /*
 Logica probabilitatii:
-- ca sa ajung in 3 am mers prin 1 SI 2 => inmultire: p(3) = p(1) * p(2)
-- pot ajunge in 3 din 1 SAU 2 => adunare: p(3) = p(1) + p(2)
+- fie probabilitate_crt(i) probabilitatea de a ajunge in starea i in ziua curenta;
+probabilitate_ant(i) probabilitatea de a ajunge in i in ziua anterioara;
+tranzitie(i, j) valoarea din matricea matricea de tranzitie de la indicii i, j
+- ca sa ajung in 2 am parcurs muchia (1, 2) (am mers prin 1 SI 2) 
+    => inmultire: 
+    probabilitate_crt(2) = tranzitie(1, 2) * probabilitate_ant(1)
+- pot ajunge in 3 din 1 SAU 2 
+    => adunare: 
+    probabilitate_crt(3) = tranzitie(1, 3) * probabilitate_ant(1) + tranzitie(2, 3) * probabilitate_ant(2)
 */
 /*
 Folosim 2 vectori separati;
-- P_ant[i] retine probabilitatea din ziua precedenta de a se ajunge la starea i;
-- P_crt[i] retine probabilitatea de a se ajunge in starea i proaspat calculata din
-noul pas al parcurgerii;
-- pentru fiecare nod, calculam probabilitatile tuturor vecinilor sai (analog BFS)
-bazandu-ne pe probabilitatea lui din ziua precedenta si pe matricea de tranzitie
+- probab_source_prev_day[i] retine probabilitatea din ziua precedenta de a se ajunge la starea i;
+- probab[i] retine probabilitatea de a se ajunge in starea i proaspat calculata (din ziua curenta)
+de a se ajunge la starea i;
+- pentru fiecare nod j, calculam probabilitatile tuturor vecinilor lui j (analog BFS)
+bazandu-ne pe probabilitatea lui j din ziua precedenta si pe matricea de tranzitie
 */
-void probability(FILE *fout, int nr_days, graph_t *g, double P_start, double P_target, double p_min, double delta)
+
+void probability(FILE *fout, int nr_days, const graph_t *g, double P_start, double P_target, double p_min, double delta)
 {
-    fraction_t *P_ant, *P_crt;
+    fraction_t *probab_source_prev_day, *probab_dest_crt_day;
     int i;
 
-    P_ant = (fraction_t *)malloc(g->V * sizeof(fraction_t));
-    verif_alloc(P_ant);
-    P_crt = (fraction_t *)malloc(g->V * sizeof(fraction_t));
-    verif_alloc(P_crt);
+    probab_source_prev_day = (fraction_t *)malloc(g->V * sizeof(fraction_t));
+    verif_alloc(probab_source_prev_day);
+    probab_dest_crt_day = (fraction_t *)malloc(g->V * sizeof(fraction_t));
+    verif_alloc(probab_dest_crt_day);
 
-    initialize_fraction_array(P_ant, g->V);
+    initialize_fraction_array(probab_source_prev_day, g->V);
 
     int interv_start = interval_id(P_start, p_min, delta);
     int interv_target = interval_id(P_target, p_min, delta);
@@ -116,27 +120,27 @@ void probability(FILE *fout, int nr_days, graph_t *g, double P_start, double P_t
     else
         fprintf(fout, "%d\n", 0);
 
-    P_ant[interv_start].numerator = 1;
+    probab_source_prev_day[interv_start].numerator = 1;
     for (i = 0; i < nr_days - 1; i++)
     {
-        initialize_fraction_array(P_crt, g->V);
+        initialize_fraction_array(probab_dest_crt_day, g->V);
         for (int j = 0; j < g->V; j++)
-            if (P_ant[j].numerator > 0) /*cautam noduri la care s-a putut ajunge in ziua anterioara*/
+            if (probab_source_prev_day[j].numerator > 0) /*cautam noduri la care s-a putut ajunge in ziua anterioara*/
             {
                 for (int k = 0; k < g->V; k++)
                     if ((g->T)[j][k].numerator > 0) /*cautam vecinii*/
                     {
-                        P_crt[k] = fraction_sum(P_crt[k], fraction_multiplication(P_ant[j], (g->T)[j][k]));
+                        probab_dest_crt_day[k] = fraction_sum(probab_dest_crt_day[k], fraction_multiplication(probab_source_prev_day[j], (g->T)[j][k]));
                     }
             }
-        print_fraction(fout, P_crt[interv_target]);
+        print_fraction(fout, probab_dest_crt_day[interv_target]);
         if (i != nr_days - 2)
             fprintf(fout, "\n");
         for (int j = 0; j < g->V; j++)
-            P_ant[j] = P_crt[j];
+            probab_source_prev_day[j] = probab_dest_crt_day[j];
     }
-    free(P_ant);
-    free(P_crt);
+    free(probab_source_prev_day);
+    free(probab_dest_crt_day);
 }
 
 void free_graph(graph_t **g)
