@@ -40,6 +40,7 @@ void verif_alloc(void *p)
         exit(1);
     }
 }
+
 void build_transition_matrix(FILE *fin, graph_t *g, int N, double *P, double p_min, double p_max, double delta)
 {
     int *out_degree;
@@ -134,4 +135,15 @@ void probability(FILE *fout, int nr_days, graph_t *g, double P_start, double P_t
         for (int j = 0; j < g->V; j++)
             P_ant[j] = P_crt[j];
     }
+    free(P_ant);
+    free(P_crt);
+}
+
+void free_graph(graph_t **g)
+{
+    for(int i=0; i<(*g)->V; i++)
+        free(((*g)->T)[i]);
+    free((*g)->T);
+    free(*g);
+    *g = NULL;
 }
