@@ -1,6 +1,7 @@
 #include "sharpe_ratio.h"
 #include "arbitraj.h"
 #include "diversificarea_portofoliului.h"
+#include "lanturi_markov.h"
 
 int main(int argc, const char *argv[])
 {
@@ -52,6 +53,39 @@ int main(int argc, const char *argv[])
         citire_valori_si_construire_arbore(fin, root, stocks_sym);
         aflare_cai_si_determinare_cai_complementare(fout, root, path, stocks_sym);
         free_tree(&root);
+    }
+    else
+    {
+        int N, nr_days;
+        double delta, P_start, P_target, *P, p_min, p_max;
+        graph_t *g = NULL;
+        fscanf(fin, "%d %lf %d %lf %lf", &N, &delta, &nr_days, &P_start, &P_target);
+        P = (double *)malloc(N * sizeof(double));
+        verif_alloc(P);
+        if (P_start < P_target)
+        {
+            p_min = P_start;
+            p_max = P_target;
+        }
+        else
+        {
+            p_max = P_start;
+            p_min = P_target;
+        }
+        for (int i = 0; i < N; i++)
+        {
+            fscanf(fin, "%lf", &P[i]);
+            if (P[i] < p_min)
+                p_min = P[i];
+            else if (P[i] > p_max)
+                p_max = P[i];
+        }
+        g = (graph_t *)malloc(sizeof(graph_t));
+        verif_alloc(g);
+        build_transition_matrix(fin, g, N, P, p_min, p_max, delta);
+        probability(fout, nr_days, g, P_start, P_target, p_min, delta);
+        free(P);
+        free_graph(&g);
     }
     fclose(fin);
     fclose(fout);
