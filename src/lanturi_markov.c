@@ -46,7 +46,7 @@ void build_transition_matrix(FILE *fin, graph_t *g, int N, double *P, double p_m
     double p_day1, p_day2;
     int interv1, interv2;
 
-    g->V = floor(p_max/delta) - floor(p_min/delta) + 1;
+    g->V = floor(p_max / delta) - floor(p_min / delta) + 1;
     g->E = 0;
 
     out_degree = (int *)calloc(g->V, sizeof(int));
@@ -99,6 +99,8 @@ bazandu-ne pe probabilitatea lui din ziua precedenta si pe matricea de tranzitie
 void probability(FILE *fout, int nr_days, graph_t *g, double P_start, double P_target, double p_min, double delta)
 {
     fraction_t *P_ant, *P_crt;
+    int i;
+
     P_ant = (fraction_t *)malloc(g->V * sizeof(fraction_t));
     verif_alloc(P_ant);
     P_crt = (fraction_t *)malloc(g->V * sizeof(fraction_t));
@@ -114,7 +116,7 @@ void probability(FILE *fout, int nr_days, graph_t *g, double P_start, double P_t
         fprintf(fout, "%d\n", 0);
 
     P_ant[interv_start].numerator = 1;
-    for (int i = 0; i < nr_days - 1; i++)
+    for (i = 0; i < nr_days - 1; i++)
     {
         initialize_fraction_array(P_crt, g->V);
         for (int j = 0; j < g->V; j++)
@@ -127,6 +129,8 @@ void probability(FILE *fout, int nr_days, graph_t *g, double P_start, double P_t
                     }
             }
         print_fraction(fout, P_crt[interv_target]);
+        if (i != nr_days - 2)
+            fprintf(fout, "\n");
         for (int j = 0; j < g->V; j++)
             P_ant[j] = P_crt[j];
     }
